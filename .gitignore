@@ -1,0 +1,14 @@
+build/
+target/
+.superpowers/
+tools/bin/
+artifacts/
+app/node_modules/
+app/out/
+app/.next/
+app/next-env.d.ts
+app/src-tauri/gen/
+# Filled by tools/bundle_firmware.ps1 (firmware images and manifest.json); only its README is committed.
+app/src-tauri/firmware/*
+!app/src-tauri/firmware/README.md
+app/tsconfig.tsbuildinfo

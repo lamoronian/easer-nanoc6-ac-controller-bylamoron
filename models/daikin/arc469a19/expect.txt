@@ -1,0 +1,59 @@
+# 取得した信号の「意味」の期待値（利用者がリモコンの画面で見た内容と手順から、人が書いたもの）
+# 書式：<ファイル名>|<項目>=<値> ...（書いた項目だけ比べる）
+# 項目：power mode temp offset fan swing on_timer off_timer kaimin odekake streamer kazenaisu cmd
+01_power_on_1|power=1 mode=cool temp=26 fan=auto swing=0 on_timer=0 off_timer=0 kaimin=0 odekake=0 streamer=1 kazenaisu=0
+02_power_off|power=0 mode=cool temp=26
+04_mode_1|power=1 mode=heat temp=30
+05_mode_2|power=1 mode=fan temp=25
+06_mode_3|power=1 mode=auto offset=0
+07_mode_4|power=1 mode=dry offset=0
+08_mode_5|mode=cool temp=26
+10_cool_temp_up|temp=27
+12_cool_temp_down2|temp=25
+13_fan_1|fan=quiet
+14_fan_2|fan=1
+15_fan_3|fan=2
+17_fan_5|fan=3
+18_fan_6|fan=4
+19_fan_7|fan=5 swing=0
+20_swing_1|swing=1 fan=5
+22_swing_3|swing=0
+23_kazenaisu_on|kazenaisu=1 fan=auto swing=0
+24_kazenaisu_off|kazenaisu=0
+25_kaimin_on|kaimin=1 on_timer=0
+26_kaimin_off|kaimin=2 on_timer=0
+27_odekake_on|odekake=1 temp=32 fan=auto swing=0
+28_odekake_off|odekake=0
+29_streamer_on|streamer=0
+30_streamer_off|streamer=1
+31_hikaeme_on|mode=auto offset=0
+37_on_timer_1|on_timer=540 off_timer=120
+38_on_timer_2|on_timer=600
+39_on_timer_3|on_timer=660
+40_timer_cancel_1|on_timer=0 off_timer=0
+41_off_timer_1|off_timer=60 on_timer=0
+42_off_timer_2|off_timer=120
+43_off_timer_3|off_timer=180
+44_timer_cancel_2|on_timer=0 off_timer=0
+45_stop_for_clean|power=0
+46_clean_on|cmd=clean
+47_clean_off|cmd=clean
+48_stop_streamer|power=1 mode=fan
+49_stop_streamer_off|power=0 mode=fan
+50_sign_reset|cmd=sign
+52_swing_a|swing=1
+53_swing_b|swing=0
+56_kaimin_1|kaimin=2
+61_kaimin_6|kaimin=7
+62_kaimin_8h|kaimin=8
+63_kaimin_9h|kaimin=9
+62_kaimin_cancel|kaimin=0 on_timer=0 off_timer=0
+63_auto_mode|mode=auto offset=0
+64_auto_up|mode=auto offset=1
+65_auto_up2|offset=2
+66_auto_down|offset=-1
+67_dry_mode|mode=dry offset=0
+68_dry_up|offset=1
+69_dry_down|offset=-1
+70_cool_back|mode=cool temp=26
+75_psel_stop|power=0

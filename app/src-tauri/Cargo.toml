@@ -1,0 +1,28 @@
+[package]
+name = "ir-ac-remote-app"
+version = "0.2.0"
+edition = "2021"
+description = "Easer NanoC6 AC Controller: PC app for the M5NanoC6 air-conditioner remote (Tauri 2)"
+publish = false
+
+[lib]
+name = "ir_ac_remote_app_lib"
+
+[dependencies]
+irdef-lib = { path = "../../crates/irdef" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml = "0.9"
+serialport = { version = "4", default-features = false }
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+espflash = { version = "=4.7.0", default-features = false, features = ["serialport"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+# Set by the Tauri CLI for release builds (serves the exported pages from the binary).
+custom-protocol = ["tauri/custom-protocol"]

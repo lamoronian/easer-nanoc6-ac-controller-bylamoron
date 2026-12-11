@@ -1,0 +1,122 @@
+// Bundles Noto Sans JP / Noto Sans Mono slices that the UI text needs: `npm run build:fonts`.
+// Output: src/styles/fonts/*.woff2, src/styles/fonts.css, public/licenses/OFL-*.txt
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, copyFileSync, rmSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+export const MAX_FONT_BYTES = 5242880;
+const EXTRA_CHARS = "、。・「」（）：？！ー〜…";
+
+export function parseFontFaces(css) {
+  const faces = [];
+  for (const m of css.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
+    const body = m[1];
+    const file = /url\(\.\/files\/([^)]+?\.woff2)\)/.exec(body)?.[1];
+    const weight = Number(/font-weight:\s*(\d+)/.exec(body)?.[1]);
+    const rangeText = /unicode-range:\s*([^;]+);/.exec(body)?.[1];
+    if (!file || !weight || !rangeText) continue;
+    const ranges = rangeText.split(",").map((part) => {
+      const [a, b] = part.trim().replace(/^U\+/i, "").split("-");
+      const lo = parseInt(a, 16);
+      return [lo, b === undefined ? lo : parseInt(b, 16)];
+    });
+    faces.push({ file, weight, ranges });
+  }
+  return faces;
+}
+
+export function neededChars(texts) {
+  const set = new Set();
+  for (let c = 0x20; c <= 0x7e; c++) set.add(c);
+  for (const ch of EXTRA_CHARS) set.add(ch.codePointAt(0));
+  for (const t of texts) for (const ch of t) set.add(ch.codePointAt(0));
+  return set;
+}
+
+// The fontsource package ships Noto Sans JP's licence with a bare "Google Inc." line. Put the upstream
+// Noto CJK copyright notice there instead; a licence whose first line is already a copyright is kept.
+export const NOTO_CJK_COPYRIGHT = "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.";
+export function licenseText(raw, replacement) {
+  if (!replacement) return raw;
+  const lines = raw.split(/\r?\n/);
+  if (/^copyright\b/i.test(lines[0].trim())) return raw;
+  lines[0] = replacement;
+  return lines.join("\n");
+}
+
+export function pickFaces(faces, chars) {
+  return faces.filter((f) => f.ranges.some(([lo, hi]) => [...chars].some((c) => c >= lo && c <= hi)));
+}
+
+function walk(dir, ext) {
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) out.push(...walk(p, ext));
+    else if (name.endsWith(ext)) out.push(p);
+  }
+  return out;
+}
+
+// String literals of a .tsx file (double, single and template quotes), unescaped enough for character collection.
+function tsxLiterals(text) {
+  return [...text.matchAll(/"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+}
+
+function dictionaryValues(file) {
+  return Object.values(JSON.parse(readFileSync(file, "utf8"))).filter((v) => typeof v === "string");
+}
+
+async function main() {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const src = join(root, "src");
+  const texts = [
+    ...dictionaryValues(join(src, "i18n", "ja.json")),
+    ...dictionaryValues(join(src, "i18n", "en.json")),
+    ...walk(src, ".tsx").flatMap((f) => tsxLiterals(readFileSync(f, "utf8"))),
+  ];
+  const chars = neededChars(texts);
+
+  const packages = [
+    { dir: "noto-sans-jp", license: "OFL-NotoSansJP.txt", copyright: NOTO_CJK_COPYRIGHT },
+    { dir: "noto-sans-mono", license: "OFL-NotoSansMono.txt" },
+  ];
+  const outFonts = join(src, "styles", "fonts");
+  rmSync(outFonts, { recursive: true, force: true });
+  mkdirSync(outFonts, { recursive: true });
+  mkdirSync(join(root, "public", "licenses"), { recursive: true });
+
+  const blocks = [];
+  let total = 0;
+  let count = 0;
+  for (const pkg of packages) {
+    const base = join(root, "node_modules", "@fontsource", pkg.dir);
+    const family = pkg.dir === "noto-sans-jp" ? "Noto Sans JP" : "Noto Sans Mono";
+    for (const weight of [400, 500]) {
+      const faces = parseFontFaces(readFileSync(join(base, `${weight}.css`), "utf8"));
+      for (const f of pickFaces(faces, chars)) {
+        copyFileSync(join(base, "files", f.file), join(outFonts, f.file));
+        total += statSync(join(outFonts, f.file)).size;
+        count++;
+        const ranges = f.ranges
+          .map(([lo, hi]) => (lo === hi ? `U+${lo.toString(16)}` : `U+${lo.toString(16)}-${hi.toString(16)}`))
+          .join(",");
+        blocks.push(
+          `@font-face {\n  font-family: "${family}";\n  font-style: normal;\n  font-display: swap;\n  font-weight: ${weight};\n  src: url(./fonts/${f.file}) format("woff2");\n  unicode-range: ${ranges};\n}\n`,
+        );
+      }
+    }
+    writeFileSync(join(root, "public", "licenses", pkg.license), licenseText(readFileSync(join(base, "LICENSE"), "utf8"), pkg.copyright));
+  }
+  if (total > MAX_FONT_BYTES) {
+    console.error(`build:fonts: ${total} bytes exceeds ${MAX_FONT_BYTES}; subsetting with subset-font is needed`);
+    process.exit(1);
+  }
+  writeFileSync(
+    join(src, "styles", "fonts.css"),
+    `/* Generated by scripts/build-fonts.mjs. Do not edit. */\n${blocks.join("\n")}`,
+  );
+  console.log(`build:fonts: ${count} woff2 files, ${total} bytes`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();

@@ -1,0 +1,4 @@
+# Expected state per capture (keys written are compared; cmd=<name> means the capture is that command).
+state_a|power=1 mode=cool temp=24 on_timer=90 fan=auto swing=1
+state_b|power=0 mode=auto offset=-3 on_timer=0 fan=low swing=0
+clean|cmd=clean

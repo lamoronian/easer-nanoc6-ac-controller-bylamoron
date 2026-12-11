@@ -1,0 +1,191 @@
+# Daikin ARC469A19 (air conditioner AN22NKS-W).
+# Values come from the old firmware (m5nanoC6_ac_remote: firmware/ac_remote/src/daikin/daikin_ir.{h,cpp})
+# and were checked against captures.txt / expect.txt in this folder.
+#
+# Bit numbers count from the start of the frame: byte * 8 + bit (0 = LSB).
+# State signal: preamble -> frame A (20 bytes, constant header frame) -> frame B (19 bytes).
+# Command signal: preamble -> frame C (8 bytes: 11 DA 27 00 84 <command> 00 <sum>).
+schema: 1
+model: daikin-arc469a19
+meta:
+  maker: Daikin
+  remote: ARC469A19
+  ac: [AN22NKS-W]
+  author: "lamoron (X @lamoroniqn)"
+  verified: "2026-12-04"
+  source: "m5nanoC6_ac_remote firmware/ac_remote/src/daikin/daikin_ir.{h,cpp}"
+  notes: >-
+    The state signal uses the same layout as IRremoteESP8266 DAIKIN312 (frame A + frame B), written with timing daikin.
+    Commands (internal clean, filter sign reset) are a single 8-byte frame with the same preamble.
+    The remote's air-purify mode (空清) is mode 'fan'.
+
+labels:
+  kaimin: { ja: 快眠, en: Sleep }
+  odekake: { ja: おでかけ, en: Away }
+  streamer: { ja: ストリーマ, en: Streamer }
+  kazenaisu: { ja: 風ないス, en: Draft-free }
+  mode.fan: { ja: 空清, en: Air purify }   # value label: "<field>.<value>"
+  clean: { ja: 内部クリーン, en: Internal clean }
+  sign: { ja: サインリセット, en: Filter sign reset }
+
+timings:
+  # Averages of the 73 captures (old firmware's daikin::Timing).
+  daikin:
+    carrier_hz: 38000
+    preamble: [441, 429, 441, 429, 441, 429, 441, 429, 441, 429, 441]   # 6 marks, 5 spaces
+    preamble_gap: 25200
+    header: [3460, 1760]
+    bit_mark: 430
+    zero_space: 450
+    one_space: 1310
+    frame_gap: 34800
+    bit_order: lsb
+
+frames:
+  A:
+    length: 20
+    checksum: { type: sum8 }
+    fixed:
+      - { byte: 0, value: 0x11 }          # 11 DA 27 00: Daikin header
+      - { byte: 1, value: 0xDA }
+      - { byte: 2, value: 0x27 }
+      - { byte: 3, value: 0x00 }
+      - { byte: 4, value: 0x01 }          # frame A id
+      - { byte: 5, value: 0x00 }
+      - { byte: 6, value: 0x00 }
+      - { byte: 7, value: 0x00 }
+      - { byte: 8, value: 0x08, mask: 0xEF }   # 0x08 always set; 0x10 is kazenaisu
+      - { byte: 9, value: 0x00 }
+      - { byte: 10, value: 0x00 }
+      - { byte: 11, value: 0x00 }
+      - { byte: 12, value: 0x00 }
+      - { byte: 13, value: 0x00 }
+      - { byte: 14, value: 0x00 }
+      - { byte: 15, value: 0x00 }
+      - { byte: 16, value: 0x00 }
+      - { byte: 17, value: 0x00 }
+      - { byte: 18, value: 0x00 }
+  B:
+    length: 19
+    checksum: { type: sum8 }
+    fixed:
+      - { byte: 0, value: 0x11 }          # Daikin header
+      - { byte: 1, value: 0xDA }
+      - { byte: 2, value: 0x27 }
+      - { byte: 3, value: 0x00 }
+      - { byte: 4, value: 0x00 }          # frame B id
+      - { byte: 5, value: 0x08, mask: 0x08 }   # 0x08 always set (bits 0-2: power, on/off timer flags; 4-7: mode)
+      # Byte 6 in auto/dry: 0xC0 | (offset * 2, 5-bit two's complement).
+      - { byte: 6, value: 0xC0, mask: 0xE0, when: { mode: [auto, dry] } }
+      # Byte 7: 0x80 marks the offset modes (auto/dry), 0x00 otherwise.
+      - { byte: 7, value: 0x80, mask: 0x80, when: { mode: [auto, dry] } }
+      - { byte: 7, value: 0x00, mask: 0x80, when: { mode: [cool, heat, fan] } }
+      - { byte: 7, value: 0x00, mask: 0x7F }
+      - { byte: 9, value: 0x00 }
+      - { byte: 13, value: 0x00, mask: 0x7F }  # 0x80 is odekake
+      - { byte: 14, value: 0x00 }
+      - { byte: 15, value: 0xC1 }
+      - { byte: 16, value: 0x80, mask: 0xCF }  # 0x10 streamer, 0x20 kaimin
+      - { byte: 17, value: 0x00 }
+  C:
+    length: 8
+    checksum: { type: sum8 }
+    fixed:
+      - { byte: 0, value: 0x11 }          # Daikin header
+      - { byte: 1, value: 0xDA }
+      - { byte: 2, value: 0x27 }
+      - { byte: 3, value: 0x00 }
+      - { byte: 4, value: 0x84 }          # command frame id
+      - { byte: 6, value: 0x00 }          # byte 5 is the command code
+
+state:
+  frames: [A, B]
+  protocol: { timing: daikin }
+
+commands:
+  clean: { frame: C, protocol: { timing: daikin }, set: [ { byte: 5, value: 0x0C } ] }   # internal clean
+  sign: { frame: C, protocol: { timing: daikin }, set: [ { byte: 5, value: 0x2B } ] }    # filter sign reset
+
+fields:
+  power: { type: bool, frame: B, bit: 40, default: false }       # B5 0x01
+  mode:                                                         # B5 high nibble
+    type: enum
+    frame: B
+    bit: 44
+    width: 4
+    values: { auto: 0, dry: 2, cool: 3, heat: 4, fan: 6 }       # fan = 空清 (air purify)
+    default: cool
+  temp:                                                         # B6 = temp * 2
+    type: int
+    frame: B
+    bit: 48
+    width: 8
+    scale: 2
+    when: { mode: [cool, heat, fan] }
+    min: 18
+    max: 32
+    ranges: { heat: [14, 30] }
+    default: 26
+  offset:                                                       # B6 low 5 bits = offset * 2 (two's complement)
+    type: int
+    frame: B
+    bit: 48
+    width: 5
+    scale: 2
+    signed: true
+    when: { mode: [auto, dry] }
+    min: -5
+    max: 5
+    default: 0
+  fan:                                                          # B8 high nibble
+    type: enum
+    frame: B
+    bit: 68
+    width: 4
+    values: { auto: 0xA, quiet: 0xB, "1": 3, "2": 4, "3": 5, "4": 6, "5": 7 }
+    default: auto
+  swing: { type: bool, frame: B, bit: 64, width: 4, on: 15, default: false }   # B8 low nibble: 0xF = vertical swing
+  # B10 + low nibble of B11 hold either the on timer or kaimin (both in minutes), never both
+  # (rule 'exclusive' below). Each has its own flag: B5 0x02 for the on timer, B16 0x20 for kaimin.
+  # The on timer owns the bits when its flag is set; otherwise kaimin writes them, and with
+  # neither set they hold 0x600 (not set). Kaimin carries the 'absent' value and the 'when' so
+  # that on_timer stays in the decoded state (as 0) while kaimin is on, as expect.txt requires.
+  on_timer:                                                     # minutes
+    type: int
+    frame: B
+    bit: 80
+    width: 12
+    min: 0
+    max: 720
+    default: 0
+    present_bit: 41                                             # B5 0x02
+  kaimin:                                                       # hours; written as minutes
+    type: int
+    frame: B
+    bit: 80
+    width: 12
+    scale: 60
+    min: 0
+    max: 9
+    default: 0
+    present_bit: 133                                            # B16 0x20
+    absent: 1536                                                # 0x600 = not set
+    when: { on_timer: [0] }
+  off_timer:                                                    # minutes; high nibble of B11 + B12
+    type: int
+    frame: B
+    bit: 92
+    width: 12
+    min: 0
+    max: 540
+    default: 0
+    present_bit: 42                                             # B5 0x04
+    absent: 1536                                                # 0x600 = not set
+  odekake: { type: bool, frame: B, bit: 111, default: false }   # B13 0x80
+  streamer: { type: bool, frame: B, bit: 132, default: true }   # B16 0x10
+  kazenaisu: { type: bool, frame: A, bit: 68, default: false }  # A8 0x10
+
+rules:
+  - { when: { odekake: true }, set: { temp: 32, fan: auto, swing: false } }
+  - { when: { kazenaisu: true }, set: { fan: auto, swing: false } }
+  - { exclusive: [kaimin, on_timer] }

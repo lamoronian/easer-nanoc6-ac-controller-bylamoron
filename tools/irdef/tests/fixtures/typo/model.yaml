@@ -1,0 +1,84 @@
+# Test definition: the same model as core/test/fixtures/codec_model.json, written as YAML.
+schema: 1
+model: test-min
+timings:
+  t:
+    carrier_hz: 38000
+    header: [3000, 1500]
+    bit_mark: 400
+    zero_space: 400
+    one_space: 1200
+    frame_gap: 20000
+    bit_order: lsb
+frames:
+  A:
+    length: 4
+    checksum: { type: xor8 }
+    fixed:
+      - { byte: 0, value: 17 }
+  B:
+    length: 10
+    checksum: { type: sum8 }
+    fixed:
+      - { byte: 0, value: 34 }
+      - { byte: 1, value: 8, mask: 8 }
+      - { byte: 1, value: 64, mask: 64, when: { mode: [auto, dry] } }
+  C:
+    length: 5
+    checksum: { type: sum8 }
+    fixed:
+      - { byte: 0, value: 17 }
+      - { byte: 1, value: 218 }
+state:
+  frames: [A, B]
+  protocol: { timing: t }
+commands:
+  clean:
+    frame: C
+    protocol: { timing: t }
+    set:
+      - { byte: 2, value: 12 }
+fields:
+  power: { type: bool, frame: B, bit: 16 }
+  mode:
+    type: enum
+    frame: B
+    bit: 20
+    widht: 4
+    values: { auto: 0, dry: 2, cool: 3, heat: 4, fan: 6 }
+  temp:
+    type: int
+    frame: B
+    bit: 24
+    width: 8
+    scale: 2
+    when: { mode: [cool, heat, fan] }
+    min: 18
+    max: 32
+    ranges: { heat: [14, 30] }
+  offset:
+    type: int
+    frame: B
+    bit: 32
+    width: 5
+    scale: 2
+    signed: true
+    when: { mode: [auto] }
+    min: -5
+    max: 5
+  on_timer:
+    type: int
+    frame: B
+    bit: 40
+    width: 12
+    min: 0
+    max: 720
+    present_bit: 9
+    absent: 1536
+  fan:
+    type: enum
+    frame: A
+    bit: 16
+    width: 4
+    values: { auto: 10, low: 3, high: 5 }
+  swing: { type: bool, frame: A, bit: 20, width: 4, on: 15 }

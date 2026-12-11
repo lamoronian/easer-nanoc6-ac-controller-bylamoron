@@ -1,0 +1,83 @@
+/* Design tokens. The only file that may hold colour, time and shadow literals.
+   Light is the base; the dark block redefines every colour. */
+:root {
+  color-scheme: light dark;
+
+  /* Colour */
+  --bg: #FBFBFA;
+  --surface: #FFFFFF;
+  --line: #DDE3EA;
+  --muted: #5B6779;
+  --text: #0E1726;
+  --primary: #0E1726;
+  --on-primary: #FFFFFF;
+  --sky: #4AA8E0;
+  --sky-soft: #EAF5FC;
+  --sky-text: #0F5E8C;
+  --focus: #0F5E8C;
+  --cable: #222222;
+  --ok: #1A7F46;
+  --bad: #B42318;
+  --overlay: #0E172673;
+
+  /* Type */
+  --font-sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "Cascadia Mono", monospace;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --lh-body: 1.7;
+  --fw-regular: 400;
+  --fw-medium: 500;
+
+  /* Spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+
+  /* Radius */
+  --r-tag: 6px;
+  --r-control: 8px;
+  --r-card: 12px;
+
+  /* Layout */
+  --sidebar-w: 184px;
+  --content-max: 720px;
+  --content-wide: 960px;
+
+  /* Motion */
+  --dur-press: 120ms;
+  --dur-dialog: 150ms;
+  --dur-enter: 200ms;
+  --dur-turn: 1800ms;
+  --dur-pulse: 1400ms;
+  --stagger: 40ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1116;
+    --surface: #151A21;
+    --line: #252C36;
+    --muted: #8A94A3;
+    --text: #E6EBF1;
+    --primary: #E6EBF1;
+    --on-primary: #0E1116;
+    --sky: #5AA2F5;
+    --sky-soft: #14253A;
+    --sky-text: #9CC8FA;
+    --focus: #5AA2F5;
+    --cable: #A8B0BC;
+    --ok: #4CC38A;
+    --bad: #F97066;
+    --overlay: #000000A6;
+  }
+}
