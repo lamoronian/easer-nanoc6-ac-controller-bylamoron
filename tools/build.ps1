@@ -53,6 +53,12 @@ $env:ARDUINO_DIRECTORIES_USER = $sketchbook
 $rootFwd = $root -replace '\\', '/'
 $extraFlags = "-I$rootFwd/core/include -I$rootFwd/core/src -I$rootFwd/core/third_party/ArduinoJson/src"
 
+# 手元のパス（利用者名を含む）を、ファームに埋まる __FILE__ などから外す
+$arduinoData = Join-Path $env:LOCALAPPDATA 'Arduino15'
+$mapFlags = (@($arduinoData, ($arduinoData -replace '\\', '/'), $root, $rootFwd) |
+  ForEach-Object { "-ffile-prefix-map=$_=." }) -join ' '
+$extraFlags = "$extraFlags $mapFlags"
+
 function Run([string[]] $cliArgs, [string] $log) {
   Write-Host "> arduino-cli $($cliArgs -join ' ')" -ForegroundColor Cyan
   $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
@@ -68,7 +74,7 @@ function Need-Port { if (-not $Port) { & $cli board list; throw '-Port を指定
 function Do-Compile {
   $log = Join-Path $logDir "${stamp}_${name}_compile.log"
   Set-Content -Path $log -Value "FQBN: $fqbn" -Encoding UTF8
-  Run @('compile', '--fqbn', $fqbn, '--build-path', $buildPath, '--warnings', 'default', '--build-property', "compiler.cpp.extra_flags=$extraFlags", $sketchPath) $log
+  Run @('compile', '--fqbn', $fqbn, '--build-path', $buildPath, '--warnings', 'default', '--build-property', "compiler.cpp.extra_flags=$extraFlags", '--build-property', "compiler.c.extra_flags=$mapFlags", $sketchPath) $log
   $text = Get-Content -Path $log -Raw -Encoding UTF8
   $m = [regex]::Match($text, '(?:Sketch uses (\d+) bytes.*?Maximum is (\d+)|最大(\d+)バイトのフラッシュメモリのうち、スケッチが(\d+)バイト)', 'Singleline')
   if ($m.Success) {
