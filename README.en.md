@@ -135,6 +135,6 @@ Notes:
 
 The code and documents in this repository are published under the [PolyForm Strict License 1.0.0](LICENSE). In short (the LICENSE text decides): you may use the software only for noncommercial purposes, and you may not distribute it or make changes or new works based on it.
 
-As a separate permission, the author allows you to fork this repository on GitHub, change it and send a pull request in order to contribute (see [CONTRIBUTING.md](CONTRIBUTING.md)). Any other change or distribution needs the author's permission; please open an issue.
+As separate permissions, the author allows you to change the software on your own computer for your own noncommercial use (for example, to fit your air conditioner), without distributing the changed software, and to fork this repository on GitHub, change it and send a pull request in order to contribute (see [CONTRIBUTING.md](CONTRIBUTING.md)). Any other change or distribution needs the author's permission; please open an issue.
 
 The bundled parts keep their own licenses: IRremoteESP8266 (`core/third_party/IRremoteESP8266`, LGPL-2.1), ArduinoJson (`core/third_party/ArduinoJson`, MIT), the M5Stack hardware shapes (`third_party/m5stack-hardware`, MIT) and the Noto Sans JP and Noto Sans Mono fonts (`app/src/styles/fonts`, SIL Open Font License).

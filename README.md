@@ -125,9 +125,10 @@ cargo run --manifest-path tools/irdef/Cargo.toml -- check-all models
 
 ただし、作者は次のことを個別に許可します。
 
+- 営利を目的としない自分の使用のために、手元で変更すること（自分のエアコンの機種に合わせて直すなど）。変更したものを配布することはできません。
 - このリポジトリへ寄稿するために、GitHub 上で fork し、変更して Pull Request を送ること。寄稿の仕方は [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
 
-それ以外の変更や配布には、作者の許可が必要です。Issue で連絡してください。
+これ以外の変更や配布には、作者の許可が必要です。Issue で連絡してください。
 
 ### 同梱している部品のライセンス
 

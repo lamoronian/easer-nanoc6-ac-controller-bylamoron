@@ -11,7 +11,7 @@ meta:
   maker: Daikin
   remote: ARC469A19
   ac: [AN22NKS-W]
-  author: "lamoron (X @lamoroniqn)"
+  author: "lamoron (GitHub @lamoronian, X @lamoroniqn)"
   verified: "2026-12-04"
   source: "m5nanoC6_ac_remote firmware/ac_remote/src/daikin/daikin_ir.{h,cpp}"
   notes: >-
