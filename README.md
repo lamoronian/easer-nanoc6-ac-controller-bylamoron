@@ -34,6 +34,12 @@ English: [README.en.md](README.en.md)
 - 別の機種の定義を送る前に、Apple Home からアクセサリを削除してください。削除しないと、Home に前の機種のアクセサリが残ります。
 - USB のポートは、同時に 1 つのプログラムしか開けません。コマンドラインの `irdef device` や `tools\build.ps1 monitor` を使う前に、アプリを閉じるか「切断」を押してください。
 
+## インストール
+
+Windows 用のインストーラーを [Releases](https://github.com/lamoronian/easer-nanoc6-ac-controller-bylamoron/releases) に置いています。インストーラーにはファームが同梱されているので、アプリの「書き込み」から本体に書き込めます。
+
+インストーラーには署名がありません。そのため、実行するときに Windows が「発行元を確認できない」という警告を表示することがあります。
+
 ## 必要なもの
 
 - M5NanoC6 と Unit IR（Unit IR は Grove のポートにつなぎます）
@@ -127,6 +133,8 @@ cargo run --manifest-path tools/irdef/Cargo.toml -- check-all models
 
 - 営利を目的としない自分の使用のために、手元で変更すること（自分のエアコンの機種に合わせて直すなど）。変更したものを配布することはできません。
 - このリポジトリへ寄稿するために、GitHub 上で fork し、変更して Pull Request を送ること。寄稿の仕方は [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
+
+IRremoteESP8266（LGPL-2.1）を組み込んだファームについては、自分の使用のための変更と、その変更をデバッグするためのリバースエンジニアリングを認めます。
 
 これ以外の変更や配布には、作者の許可が必要です。Issue で連絡してください。
 

@@ -2,6 +2,8 @@
 
 The Japanese [README.md](README.md) is the main README; this is its English companion.
 
+A Windows installer, which also carries the firmware, is on the [Releases](https://github.com/lamoronian/easer-nanoc6-ac-controller-bylamoron/releases) page. It is not signed, so Windows may warn that the publisher cannot be verified.
+
 **This project is at the testing stage.** It has been checked only with an M5NanoC6 and a Unit IR, a Daikin air conditioner driven by the ARC469A19 remote, Apple Home, and an IKEA TIMMERFLOTTE thermometer. Removing the thermometer registration from the app has not been tried on a real device yet.
 
 A set of per-model definition files for air-conditioner infrared (IR) remote signals, a C++17 core (independent of Arduino) and a Rust tool (`irdef`) that encode and decode those signals from the definition files, and the Arduino firmware for the M5NanoC6 (`firmware/ir_ac`) that sends them and appears in Apple Home as a Matter room air conditioner. The first definition is `models/daikin/arc469a19` (with its captured data and expected values); the contributor guide is `docs/model-format.md`.
@@ -135,6 +137,6 @@ Notes:
 
 The code and documents in this repository are published under the [PolyForm Strict License 1.0.0](LICENSE). In short (the LICENSE text decides): you may use the software only for noncommercial purposes, and you may not distribute it or make changes or new works based on it.
 
-As separate permissions, the author allows you to change the software on your own computer for your own noncommercial use (for example, to fit your air conditioner), without distributing the changed software, and to fork this repository on GitHub, change it and send a pull request in order to contribute (see [CONTRIBUTING.md](CONTRIBUTING.md)). Any other change or distribution needs the author's permission; please open an issue.
+As separate permissions, the author allows you to change the software on your own computer for your own noncommercial use (for example, to fit your air conditioner), without distributing the changed software, and to fork this repository on GitHub, change it and send a pull request in order to contribute (see [CONTRIBUTING.md](CONTRIBUTING.md)). For the firmware that includes IRremoteESP8266 (LGPL-2.1), the author also allows changes for your own use and reverse engineering for debugging such changes. Any other change or distribution needs the author's permission; please open an issue.
 
 The bundled parts keep their own licenses: IRremoteESP8266 (`core/third_party/IRremoteESP8266`, LGPL-2.1), ArduinoJson (`core/third_party/ArduinoJson`, MIT), the M5Stack hardware shapes (`third_party/m5stack-hardware`, MIT) and the Noto Sans JP and Noto Sans Mono fonts (`app/src/styles/fonts`, SIL Open Font License).
