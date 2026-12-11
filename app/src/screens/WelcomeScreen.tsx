@@ -1,6 +1,8 @@
 "use client";
 import DeviceModel3D from "../components/DeviceModel3D";
+import { useRouter } from "next/navigation";
 import { t, useLang } from "../i18n";
+import { tabPath } from "../lib/tabs";
 
 export type WelcomeTarget = "flash" | "model" | "author" | "control";
 
@@ -20,8 +22,11 @@ const STEPS: { n: number; go: { tab: WelcomeTarget; labelKey: string }[] }[] = [
   { n: 5, go: [{ tab: "control", labelKey: "intro.go.control" }] },
 ];
 
-export default function WelcomeScreen({ onGo }: { onGo: (tab: WelcomeTarget) => void }) {
+export default function WelcomeScreen() {
   useLang();
+  const router = useRouter();
+  // `replace`, not `push`: no history, so the mouse "back" button never changes the page.
+  const onGo = (tab: WelcomeTarget) => router.replace(tabPath(tab));
   return (
     <div>
       <ol className="rows" aria-label={t("intro.heading")}>

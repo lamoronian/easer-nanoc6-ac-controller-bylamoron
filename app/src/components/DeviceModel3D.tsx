@@ -81,19 +81,18 @@ function buildScene(host: HTMLElement, initial: Part | null, model: DeviceModel,
   const tokens = getComputedStyle(document.documentElement);
   const skyCss = tokens.getPropertyValue("--sky").trim();
   const sky = skyCss ? new Color(skyCss) : new Color(FALLBACK_HIGHLIGHT_HEX);
-  const turnMs = lib.durationMs(tokens.getPropertyValue("--dur-turn"), lib.TURN_MS_FALLBACK);
   const cableCss = tokens.getPropertyValue("--cable").trim();
   const cableColor = cableCss ? new Color(cableCss) : new Color(FALLBACK_CABLE_HEX);
   const pulseMs = lib.durationMs(tokens.getPropertyValue("--dur-pulse"), lib.PULSE_MS_FALLBACK);
 
   // Unit IR beside the NanoC6, and the Grove cable between the two ports. The cable joins the model,
-  // so it turns with it and is disposed with it.
+  // so it moves with it and is disposed with it.
   const { nanoGrove, unitGrove } = lib.layoutDeviceModel(model);
   const curve = new CatmullRomCurve3(lib.cablePoints(nanoGrove, unitGrove), false, "centripetal");
   const cable = new Mesh(new TubeGeometry(curve, 48, CABLE_RADIUS, 10, false), new MeshStandardMaterial({ color: cableColor, roughness: 0.6, metalness: 0 }));
   model.root.add(cable);
 
-  // The model turns around the centre of its bounding sphere.
+  // The model is centred on its bounding sphere; the camera orbits that point.
   const sphere = new Box3().setFromObject(model.root).getBoundingSphere(new Sphere());
   const pivot = new Group();
   pivot.position.copy(sphere.center);
@@ -147,13 +146,11 @@ function buildScene(host: HTMLElement, initial: Part | null, model: DeviceModel,
   let frame = 0;
   let stopped = false;
   const render = () => renderer.render(scene, camera);
-  let endIntro = () => {};
 
   const dispose = () => {
     stopped = true;
     cancelAnimationFrame(frame);
     observer?.disconnect();
-    controls?.removeEventListener("start", endIntro);
     controls?.removeEventListener("change", render);
     controls?.dispose();
     // Geometries (the cable's too) and the materials in use, then the swapped-out originals and glows.
@@ -219,25 +216,8 @@ function buildScene(host: HTMLElement, initial: Part | null, model: DeviceModel,
       render();
     };
 
-    // Intro: one turn around Y with an ease-out, then stop. A drag ends it where it is.
-    let introDone = reduced;
-    let introStart = -1;
-    endIntro = () => {
-      introDone = true;
-    };
-    orbit.addEventListener("start", endIntro);
-
     const tick = (now: number) => {
       if (stopped) return;
-      if (!introDone) {
-        if (introStart < 0) introStart = now;
-        const k = Math.min((now - introStart) / turnMs, 1);
-        pivot.rotation.y = Math.PI * 2 * (1 - (1 - k) ** 3);
-        if (k >= 1) {
-          pivot.rotation.y = 0;
-          introDone = true;
-        }
-      }
       orbit.update();
       if (highlight) setGlow(GLOW_LOW + (GLOW_HIGH - GLOW_LOW) * (0.5 + 0.5 * Math.sin((now / pulseMs) * Math.PI * 2)));
       render();

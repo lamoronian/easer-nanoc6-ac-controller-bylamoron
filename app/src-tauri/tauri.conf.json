@@ -37,6 +37,12 @@
     "resources": {
       "../../models/": "models/",
       "firmware/*": "firmware/"
+    },
+    "windows": {
+      "nsis": {
+        "languages": ["Japanese", "English"],
+        "displayLanguageSelector": false
+      }
     }
   }
 }

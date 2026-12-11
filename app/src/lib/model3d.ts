@@ -47,8 +47,7 @@ export const VIEW_ANGLE: Record<Part | "none", { azimuth: number; elevation: num
   none: { azimuth: 35, elevation: 30 },
 };
 
-// Motion. The values come from the --dur-turn / --dur-pulse tokens; these are used when a token cannot be read.
-export const TURN_MS_FALLBACK = 1800;
+// Motion. The value comes from the --dur-pulse token; this is used when the token cannot be read.
 export const PULSE_MS_FALLBACK = 1400;
 
 export type DeviceModel = {

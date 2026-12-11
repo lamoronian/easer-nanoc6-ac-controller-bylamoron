@@ -56,7 +56,6 @@
   --dur-press: 120ms;
   --dur-dialog: 150ms;
   --dur-enter: 200ms;
-  --dur-turn: 1800ms;
   --dur-pulse: 1400ms;
   --stagger: 40ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

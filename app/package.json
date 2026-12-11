@@ -13,7 +13,9 @@
     "test:mask": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/mask.test.ts",
     "build:fonts": "node scripts/build-fonts.mjs",
     "tauri": "tauri",
-    "test:room": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/room.test.ts"
+    "test:room": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/room.test.ts",
+    "test:tabs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/tabs.test.ts",
+    "test:keys": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/keys.test.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
